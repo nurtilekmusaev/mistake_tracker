@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mistake Tracker — Дневник ошибок</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1>Mistake Tracker</h1>
+      <p class="subtitle">Учимся на ошибках с интервальным повторением</p>
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="review">
+          Повторить сегодня <span id="review-badge" class="badge">0</span>
+        </button>
+        <button class="tab-btn" data-tab="add">Добавить ошибку</button>
+        <button class="tab-btn" data-tab="stats">Статистика</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container main">
+    <!-- Вкладка 1: Повторить сегодня -->
+    <section id="tab-review" class="tab-content active">
+      <div class="section-head">
+        <h2>Повторить сегодня</h2>
+        <button id="seed-demo-btn" class="btn btn-secondary btn-sm" type="button">
+          Загрузить пример
+        </button>
+      </div>
+      <div id="review-list" class="cards-grid"></div>
+    </section>
+
+    <!-- Вкладка 2: Добавить ошибку -->
+    <section id="tab-add" class="tab-content">
+      <h2>Добавить ошибку</h2>
+      <form id="mistake-form" class="card form-card">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="subject">Предмет</label>
+            <input
+              type="text"
+              id="subject"
+              placeholder="Например: Физика, История, Английский..."
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="topic">Тема</label>
+            <input
+              type="text"
+              id="topic"
+              placeholder="Например: Молекулярная физика"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task">Что за задача</label>
+          <textarea
+            id="task"
+            rows="2"
+            placeholder="Найти давление идеального газа при..."
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="solution">Правильный ответ или решение</label>
+          <textarea
+            id="solution"
+            rows="2"
+            placeholder="p = nkT, а я использовал другую формулу"
+            required
+          ></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="reason">Почему ошибся</label>
+          <input
+            type="text"
+            id="reason"
+            placeholder="Напиши своими словами, в чём была ошибка"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Сохранить ошибку</button>
+      </form>
+    </section>
+
+    <!-- Вкладка 3: Статистика -->
+    <section id="tab-stats" class="tab-content">
+      <h2>Статистика по темам</h2>
+      <div id="stats-summary" class="stats-summary"></div>
+      <div id="stats-list" class="stats-list"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
