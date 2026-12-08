@@ -1,10 +1,83 @@
 const STORAGE_KEY = "mistake_tracker_items_v1";
-// Шаги интервального повторения в днях при нажатии «Помню»
+const THEME_KEY = "mistake_tracker_theme_v1";
+const LANG_KEY = "mistake_tracker_lang_v1";
 const INTERVALS = [1, 3, 7, 30];
 
-let mistakes = loadMistakes();
+const I18N = {
+  ru: {
+    subtitle: "Учимся на ошибках с интервальным повторением",
+    tabReview: "Повторить сегодня",
+    tabAdd: "Добавить ошибку",
+    tabStats: "Статистика",
+    reviewHeading: "Повторить сегодня",
+    addHeading: "Добавить ошибку",
+    statsHeading: "Статистика по темам",
+    seedBtn: "Загрузить пример",
+    subjectLabel: "Предмет",
+    subjectPh: "Например: Физика, Математика, Английский...",
+    topicLabel: "Тема",
+    topicPh: "Например: Молекулярная физика",
+    taskLabel: "Что за задача",
+    taskPh: "Найти давление идеального газа при...",
+    solutionLabel: "Правильный ответ или решение",
+    solutionPh: "p = nkT, а я использовал другую формулу",
+    reasonLabel: "Почему ошибся",
+    reasonPh: "Напиши своими словами, в чём была ошибка",
+    submitBtn: "Сохранить ошибку",
+    savedAlert: "Ошибка сохранена! Первый повтор запланирован через 1 день.",
+    emptyReview: "На сегодня ошибок для повторения нет. Отличная работа!",
+    showSolution: "Показать решение",
+    reasonPrefix: "Причина:",
+    rememberBtn: "Помню",
+    forgotBtn: "Забыл",
+    statTotal: "Всего ошибок в базе",
+    statDue: "К повторению сегодня",
+    statTopics: "Тем с ошибками",
+    emptyStats: "Пока нет данных для статистики.",
+    langToggle: "EN",
+    themeDark: "🌙 Тёмная",
+    themeLight: "☀️ Светлая"
+  },
+  en: {
+    subtitle: "Learn from mistakes with spaced repetition",
+    tabReview: "Review today",
+    tabAdd: "Add mistake",
+    tabStats: "Statistics",
+    reviewHeading: "Review today",
+    addHeading: "Add a mistake",
+    statsHeading: "Mistakes by topic",
+    seedBtn: "Load sample",
+    subjectLabel: "Subject",
+    subjectPh: "e.g., Physics, Math, English...",
+    topicLabel: "Topic",
+    topicPh: "e.g., Molecular physics",
+    taskLabel: "Problem / question",
+    taskPh: "Find ideal gas pressure given...",
+    solutionLabel: "Correct answer or solution",
+    solutionPh: "p = nkT, whereas I used the wrong formula",
+    reasonLabel: "Why did you make the mistake?",
+    reasonPh: "Write in your own words what went wrong",
+    submitBtn: "Save mistake",
+    savedAlert: "Mistake saved! First review scheduled in 1 day.",
+    emptyReview: "No mistakes due today. Great job!",
+    showSolution: "Show solution",
+    reasonPrefix: "Reason:",
+    rememberBtn: "Remember",
+    forgotBtn: "Forgot",
+    statTotal: "Total mistakes",
+    statDue: "Due today",
+    statTopics: "Topics with mistakes",
+    emptyStats: "No statistics data yet.",
+    langToggle: "RU",
+    themeDark: "🌙 Dark",
+    themeLight: "☀️ Light"
+  }
+};
 
-// Элементы интерфейса
+let mistakes = loadMistakes();
+let currentLang = localStorage.getItem(LANG_KEY) === "en" ? "en" : "ru";
+let isDark = localStorage.getItem(THEME_KEY) === "dark";
+
 const tabButtons = document.querySelectorAll(".tab-btn");
 const tabContents = document.querySelectorAll(".tab-content");
 const form = document.getElementById("mistake-form");
@@ -13,6 +86,16 @@ const reviewBadge = document.getElementById("review-badge");
 const statsSummary = document.getElementById("stats-summary");
 const statsList = document.getElementById("stats-list");
 const seedDemoBtn = document.getElementById("seed-demo-btn");
+const langBtn = document.getElementById("lang-btn");
+const themeBtn = document.getElementById("theme-btn");
+
+function t(key) {
+  return I18N[currentLang][key];
+}
+
+function createUniqueId(prefix = "item") {
+  return `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+}
 
 function getTodayStr() {
   const now = new Date();
@@ -40,7 +123,55 @@ function saveMistakes() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(mistakes));
 }
 
-// Переключение вкладок
+function applyTheme() {
+  document.body.classList.toggle("dark", isDark);
+  themeBtn.textContent = isDark ? t("themeLight") : t("themeDark");
+  localStorage.setItem(THEME_KEY, isDark ? "dark" : "light");
+}
+
+function applyLanguage() {
+  document.documentElement.lang = currentLang;
+  document.getElementById("app-subtitle").textContent = t("subtitle");
+  document.getElementById("tab-review-label").textContent = t("tabReview");
+  document.getElementById("tab-add-label").textContent = t("tabAdd");
+  document.getElementById("tab-stats-label").textContent = t("tabStats");
+  document.getElementById("review-heading").textContent = t("reviewHeading");
+  document.getElementById("add-heading").textContent = t("addHeading");
+  document.getElementById("stats-heading").textContent = t("statsHeading");
+  seedDemoBtn.textContent = t("seedBtn");
+
+  document.getElementById("label-subject").textContent = t("subjectLabel");
+  document.getElementById("subject").placeholder = t("subjectPh");
+  document.getElementById("label-topic").textContent = t("topicLabel");
+  document.getElementById("topic").placeholder = t("topicPh");
+  document.getElementById("label-task").textContent = t("taskLabel");
+  document.getElementById("task").placeholder = t("taskPh");
+  document.getElementById("label-solution").textContent = t("solutionLabel");
+  document.getElementById("solution").placeholder = t("solutionPh");
+  document.getElementById("label-reason").textContent = t("reasonLabel");
+  document.getElementById("reason").placeholder = t("reasonPh");
+  document.getElementById("submit-btn").textContent = t("submitBtn");
+
+  langBtn.textContent = t("langToggle");
+  themeBtn.textContent = isDark ? t("themeLight") : t("themeDark");
+  localStorage.setItem(LANG_KEY, currentLang);
+
+  renderReview();
+  if (document.getElementById("tab-stats").classList.contains("active")) {
+    renderStats();
+  }
+}
+
+langBtn.addEventListener("click", () => {
+  currentLang = currentLang === "ru" ? "en" : "ru";
+  applyLanguage();
+});
+
+themeBtn.addEventListener("click", () => {
+  isDark = !isDark;
+  applyTheme();
+});
+
 tabButtons.forEach((btn) => {
   btn.addEventListener("click", () => {
     const target = btn.dataset.tab;
@@ -54,12 +185,11 @@ tabButtons.forEach((btn) => {
   });
 });
 
-// Добавление новой ошибки: первый повтор через 1 день, step = 0
 form.addEventListener("submit", (e) => {
   e.preventDefault();
 
   const newMistake = {
-    id: Date.now().toString(),
+    id: createUniqueId("m"),
     subject: document.getElementById("subject").value.trim(),
     topic: document.getElementById("topic").value.trim(),
     task: document.getElementById("task").value.trim(),
@@ -74,10 +204,9 @@ form.addEventListener("submit", (e) => {
   form.reset();
   updateBadge();
 
-  alert("Ошибка сохранена! Первый повтор запланирован через 1 день.");
+  alert(t("savedAlert"));
 });
 
-// Логика «Помню» / «Забыл»
 function handleReviewAction(id, remembered) {
   const item = mistakes.find((m) => m.id === id);
   if (!item) return;
@@ -112,9 +241,7 @@ function renderReview() {
 
   if (due.length === 0) {
     reviewList.innerHTML = `
-      <div class="empty-state">
-        На сегодня ошибок для повторения нет. Отличная работа!
-      </div>
+      <div class="empty-state">${escapeHtml(t("emptyReview"))}</div>
     `;
     return;
   }
@@ -126,12 +253,12 @@ function renderReview() {
         <div class="mistake-meta">
           <span class="tag">${escapeHtml(item.subject)}</span>
           <span class="tag">${escapeHtml(item.topic)}</span>
-          <span class="tag tag-reason">Причина: ${escapeHtml(item.reason)}</span>
+          <span class="tag tag-reason">${escapeHtml(t("reasonPrefix"))} ${escapeHtml(item.reason)}</span>
         </div>
         <p class="mistake-task">${escapeHtml(item.task)}</p>
         <details>
           <summary class="btn btn-secondary btn-sm" style="display:inline-block;">
-            Показать решение
+            ${escapeHtml(t("showSolution"))}
           </summary>
           <div class="solution-box">${escapeHtml(item.solution)}</div>
         </details>
@@ -140,13 +267,13 @@ function renderReview() {
             class="btn btn-success"
             onclick="handleReviewAction('${item.id}', true)"
           >
-            Помню
+            ${escapeHtml(t("rememberBtn"))}
           </button>
           <button
             class="btn btn-danger"
             onclick="handleReviewAction('${item.id}', false)"
           >
-            Забыл
+            ${escapeHtml(t("forgotBtn"))}
           </button>
         </div>
       </article>
@@ -170,21 +297,21 @@ function renderStats() {
   statsSummary.innerHTML = `
     <div class="stat-box">
       <div class="stat-num">${total}</div>
-      <div class="stat-label">Всего ошибок в базе</div>
+      <div class="stat-label">${escapeHtml(t("statTotal"))}</div>
     </div>
     <div class="stat-box">
       <div class="stat-num">${dueCount}</div>
-      <div class="stat-label">К повторению сегодня</div>
+      <div class="stat-label">${escapeHtml(t("statDue"))}</div>
     </div>
     <div class="stat-box">
       <div class="stat-num">${sortedTopics.length}</div>
-      <div class="stat-label">Тем с ошибками</div>
+      <div class="stat-label">${escapeHtml(t("statTopics"))}</div>
     </div>
   `;
 
   if (sortedTopics.length === 0) {
     statsList.innerHTML = `
-      <div class="empty-state">Пока нет данных для статистики.</div>
+      <div class="empty-state">${escapeHtml(t("emptyStats"))}</div>
     `;
     return;
   }
@@ -194,19 +321,11 @@ function renderStats() {
       ([topicName, count]) => `
       <div class="topic-row">
         <strong>${escapeHtml(topicName)}</strong>
-        <span class="tag">${count} ${pluralizeError(count)}</span>
+        <span class="tag">${count}</span>
       </div>
     `
     )
     .join("");
-}
-
-function pluralizeError(n) {
-  const mod10 = n % 10;
-  const mod100 = n % 100;
-  if (mod10 === 1 && mod100 !== 11) return "ошибка";
-  if (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) return "ошибки";
-  return "ошибок";
 }
 
 function escapeHtml(str) {
@@ -217,37 +336,36 @@ function escapeHtml(str) {
     .replaceAll('"', "&quot;");
 }
 
-// Кнопка для быстрого теста без ручного ввода
 seedDemoBtn.addEventListener("click", () => {
   const today = getTodayStr();
   const demoItems = [
     {
-      id: "demo-1",
-      subject: "Физика",
-      topic: "Молекулярная физика",
-      task: "Найти давление газа при известной концентрации молекул и температуре.",
-      solution: "p = nkT (перевел температуру не в Кельвины).",
-      reason: "не перевел градусы в Кельвины и подставил не ту формулу",
+      id: createUniqueId("demo"),
+      subject: "Physics",
+      topic: "Molecular physics",
+      task: "Find gas pressure given molecule concentration and temperature.",
+      solution: "p = nkT (temperature must be converted to Kelvin).",
+      reason: "forgot to convert Celsius to Kelvin",
       nextReview: today,
       step: 0
     },
     {
-      id: "demo-2",
-      subject: "Физика",
-      topic: "Молекулярная физика",
-      task: "Как изменится средняя кинетическая энергия при увеличении T в 2 раза?",
-      solution: "E = 3/2 kT, значит вырастет в 2 раза.",
-      reason: "поторопился и не посмотрел, что T — абсолютная температура",
+      id: createUniqueId("demo"),
+      subject: "Physics",
+      topic: "Molecular physics",
+      task: "How does average kinetic energy change if T doubles?",
+      solution: "E = 3/2 kT, so it doubles.",
+      reason: "rushed through the condition",
       nextReview: today,
       step: 1
     },
     {
-      id: "demo-3",
-      subject: "Математика",
-      topic: "Тригонометрия",
-      task: "Найти значение sin(75°).",
+      id: createUniqueId("demo"),
+      subject: "Math",
+      topic: "Trigonometry",
+      task: "Find sin(75°).",
       solution: "sin(45° + 30°) = (√6 + √2) / 4.",
-      reason: "забыл формулу синуса суммы",
+      reason: "did not recall the sum formula",
       nextReview: today,
       step: 0
     }
@@ -258,5 +376,5 @@ seedDemoBtn.addEventListener("click", () => {
   renderReview();
 });
 
-// Первый запуск
-renderReview();
+applyTheme();
+applyLanguage();

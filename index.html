@@ -3,20 +3,30 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Mistake Tracker — Дневник ошибок</title>
+  <title>Mistake Tracker</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <header class="header">
     <div class="container">
-      <h1>Mistake Tracker</h1>
-      <p class="subtitle">Учимся на ошибках с интервальным повторением</p>
+      <div class="top-bar">
+        <div>
+          <h1 id="app-title">Mistake Tracker</h1>
+          <p id="app-subtitle" class="subtitle">Учимся на ошибках с интервальным повторением</p>
+        </div>
+        <div class="controls">
+          <button id="lang-btn" class="btn btn-secondary btn-sm" type="button">EN</button>
+          <button id="theme-btn" class="btn btn-secondary btn-sm" type="button">🌙 Тёмная</button>
+        </div>
+      </div>
+
       <nav class="tabs">
         <button class="tab-btn active" data-tab="review">
-          Повторить сегодня <span id="review-badge" class="badge">0</span>
+          <span id="tab-review-label">Повторить сегодня</span>
+          <span id="review-badge" class="badge">0</span>
         </button>
-        <button class="tab-btn" data-tab="add">Добавить ошибку</button>
-        <button class="tab-btn" data-tab="stats">Статистика</button>
+        <button class="tab-btn" data-tab="add" id="tab-add-label">Добавить ошибку</button>
+        <button class="tab-btn" data-tab="stats" id="tab-stats-label">Статистика</button>
       </nav>
     </div>
   </header>
@@ -25,7 +35,7 @@
     <!-- Вкладка 1: Повторить сегодня -->
     <section id="tab-review" class="tab-content active">
       <div class="section-head">
-        <h2>Повторить сегодня</h2>
+        <h2 id="review-heading">Повторить сегодня</h2>
         <button id="seed-demo-btn" class="btn btn-secondary btn-sm" type="button">
           Загрузить пример
         </button>
@@ -35,21 +45,21 @@
 
     <!-- Вкладка 2: Добавить ошибку -->
     <section id="tab-add" class="tab-content">
-      <h2>Добавить ошибку</h2>
+      <h2 id="add-heading">Добавить ошибку</h2>
       <form id="mistake-form" class="card form-card">
         <div class="form-row">
           <div class="form-group">
-            <label for="subject">Предмет</label>
+            <label for="subject" id="label-subject">Предмет</label>
             <input
               type="text"
               id="subject"
-              placeholder="Например: Физика, История, Английский..."
+              placeholder="Например: Физика, Математика, Английский..."
               required
             />
           </div>
 
           <div class="form-group">
-            <label for="topic">Тема</label>
+            <label for="topic" id="label-topic">Тема</label>
             <input
               type="text"
               id="topic"
@@ -60,7 +70,7 @@
         </div>
 
         <div class="form-group">
-          <label for="task">Что за задача</label>
+          <label for="task" id="label-task">Что за задача</label>
           <textarea
             id="task"
             rows="2"
@@ -70,7 +80,7 @@
         </div>
 
         <div class="form-group">
-          <label for="solution">Правильный ответ или решение</label>
+          <label for="solution" id="label-solution">Правильный ответ или решение</label>
           <textarea
             id="solution"
             rows="2"
@@ -80,7 +90,7 @@
         </div>
 
         <div class="form-group">
-          <label for="reason">Почему ошибся</label>
+          <label for="reason" id="label-reason">Почему ошибся</label>
           <input
             type="text"
             id="reason"
@@ -89,13 +99,13 @@
           />
         </div>
 
-        <button type="submit" class="btn btn-primary">Сохранить ошибку</button>
+        <button type="submit" class="btn btn-primary" id="submit-btn">Сохранить ошибку</button>
       </form>
     </section>
 
     <!-- Вкладка 3: Статистика -->
     <section id="tab-stats" class="tab-content">
-      <h2>Статистика по темам</h2>
+      <h2 id="stats-heading">Статистика по темам</h2>
       <div id="stats-summary" class="stats-summary"></div>
       <div id="stats-list" class="stats-list"></div>
     </section>
